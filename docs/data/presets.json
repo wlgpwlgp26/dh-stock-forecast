@@ -1,75 +1,195 @@
 {
-  "updated_at": "2026-12-18 06:27:01",
+  "updated_at": "2026-12-18 07:06:24",
+  "horizons": [
+    {
+      "days": 5,
+      "label": "1주일"
+    },
+    {
+      "days": 20,
+      "label": "1개월"
+    },
+    {
+      "days": 60,
+      "label": "3개월"
+    },
+    {
+      "days": 120,
+      "label": "6개월"
+    },
+    {
+      "days": 250,
+      "label": "1년"
+    }
+  ],
   "presets": [
     {
       "label": "삼성전자 (005930.KS)",
       "ticker": "005930.KS",
-      "file_key": "005930.KS"
+      "file_key": "005930.KS",
+      "horizons": [
+        5,
+        20,
+        60,
+        120,
+        250
+      ]
     },
     {
       "label": "SK하이닉스 (000660.KS)",
       "ticker": "000660.KS",
-      "file_key": "000660.KS"
+      "file_key": "000660.KS",
+      "horizons": [
+        5,
+        20,
+        60,
+        120,
+        250
+      ]
     },
     {
       "label": "현대차 (005380.KS)",
       "ticker": "005380.KS",
-      "file_key": "005380.KS"
+      "file_key": "005380.KS",
+      "horizons": [
+        5,
+        20,
+        60,
+        120,
+        250
+      ]
     },
     {
       "label": "기아 (000270.KS)",
       "ticker": "000270.KS",
-      "file_key": "000270.KS"
+      "file_key": "000270.KS",
+      "horizons": [
+        5,
+        20,
+        60,
+        120,
+        250
+      ]
     },
     {
       "label": "NAVER (035420.KS)",
       "ticker": "035420.KS",
-      "file_key": "035420.KS"
+      "file_key": "035420.KS",
+      "horizons": [
+        5,
+        20,
+        60,
+        120,
+        250
+      ]
     },
     {
       "label": "셀트리온 (068270.KS)",
       "ticker": "068270.KS",
-      "file_key": "068270.KS"
+      "file_key": "068270.KS",
+      "horizons": [
+        5,
+        20,
+        60,
+        120,
+        250
+      ]
     },
     {
       "label": "LG에너지솔루션 (373220.KS)",
       "ticker": "373220.KS",
-      "file_key": "373220.KS"
+      "file_key": "373220.KS",
+      "horizons": [
+        5,
+        20,
+        60,
+        120,
+        250
+      ]
     },
     {
       "label": "한화에어로스페이스 (012450.KS)",
       "ticker": "012450.KS",
-      "file_key": "012450.KS"
+      "file_key": "012450.KS",
+      "horizons": [
+        5,
+        20,
+        60,
+        120,
+        250
+      ]
     },
     {
       "label": "NVIDIA (NVDA)",
       "ticker": "NVDA",
-      "file_key": "NVDA"
+      "file_key": "NVDA",
+      "horizons": [
+        5,
+        20,
+        60,
+        120,
+        250
+      ]
     },
     {
       "label": "Apple (AAPL)",
       "ticker": "AAPL",
-      "file_key": "AAPL"
+      "file_key": "AAPL",
+      "horizons": [
+        5,
+        20,
+        60,
+        120,
+        250
+      ]
     },
     {
       "label": "Tesla (TSLA)",
       "ticker": "TSLA",
-      "file_key": "TSLA"
+      "file_key": "TSLA",
+      "horizons": [
+        5,
+        20,
+        60,
+        120,
+        250
+      ]
     },
     {
       "label": "Microsoft (MSFT)",
       "ticker": "MSFT",
-      "file_key": "MSFT"
+      "file_key": "MSFT",
+      "horizons": [
+        5,
+        20,
+        60,
+        120,
+        250
+      ]
     },
     {
       "label": "KOSPI 지수 (^KS11)",
       "ticker": "^KS11",
-      "file_key": "_KS11"
+      "file_key": "_KS11",
+      "horizons": [
+        5,
+        20,
+        60,
+        120,
+        250
+      ]
     },
     {
       "label": "S&P 500 (^GSPC)",
       "ticker": "^GSPC",
-      "file_key": "_GSPC"
+      "file_key": "_GSPC",
+      "horizons": [
+        5,
+        20,
+        60,
+        120,
+        250
+      ]
     }
   ]
 }
