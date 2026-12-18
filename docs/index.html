@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b1120" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>DH주가전망 · 통화량 &amp; 한국수출</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" href="./icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+  <link rel="stylesheet" href="./styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="top-bar">
+      <div class="top-bar-row">
+        <div class="brand">
+          <img src="./icons/icon-192.png" alt="DH주가전망" class="brand-icon" />
+          <span>DH주가전망</span>
+        </div>
+        <div class="top-actions">
+          <button id="installBtn" class="pill-btn install-btn hidden">📲 앱 설치</button>
+          <button id="refreshBtn" class="icon-btn" title="최신 데이터 새로고침">↻</button>
+        </div>
+      </div>
+
+      <div class="stock-bar">
+        <select id="presetSelect" aria-label="종목 선택"></select>
+        <div class="horizon-toggle" role="group" aria-label="전망 기간">
+          <button class="seg-btn active" data-horizon="5">5일</button>
+          <button class="seg-btn" data-horizon="20">20일</button>
+        </div>
+      </div>
+    </header>
+
+    <div id="loadingBanner" class="loading-banner hidden">
+      <div class="spinner"></div>
+      <span>최신 주가 · 통화량(M2) · 한국 수출 전망 불러오는 중...</span>
+    </div>
+
+    <div id="errorBanner" class="error-banner hidden"></div>
+
+    <main class="content">
+      <!-- TAB 1: Forecast -->
+      <section id="tab-forecast" class="tab-panel active">
+        <div class="hero-card">
+          <div class="hero-top">
+            <div>
+              <div id="stockName" class="stock-title">삼성전자 (005930.KS)</div>
+              <div id="asOfText" class="sub-text">기준일 불러오는 중...</div>
+            </div>
+            <span id="signalBadge" class="signal-badge">-</span>
+          </div>
+
+          <div class="price-row">
+            <div id="currentPrice" class="big-price">-</div>
+            <div id="prevRet" class="ret-chip">-</div>
+          </div>
+
+          <div class="prob-section">
+            <div class="prob-header">
+              <span id="horizonLabel">향후 5영업일 상승 확률</span>
+              <strong id="upProbText">-</strong>
+            </div>
+            <div class="prob-bar-track">
+              <div id="upProbBar" class="prob-bar-fill" style="width: 50%"></div>
+            </div>
+          </div>
+
+          <div class="range-grid">
+            <div class="range-box">
+              <span class="range-lbl">하단 (10%)</span>
+              <strong id="priceLow">-</strong>
+              <small id="retLow">-</small>
+            </div>
+            <div class="range-box mid">
+              <span class="range-lbl">중앙 전망</span>
+              <strong id="priceMid">-</strong>
+              <small id="retMid">-</small>
+            </div>
+            <div class="range-box">
+              <span class="range-lbl">상단 (90%)</span>
+              <strong id="priceHigh">-</strong>
+              <small id="retHigh">-</small>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">📈 주가 추이 &amp; 예상 범위</div>
+          <div class="chart-wrap">
+            <canvas id="priceChart"></canvas>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">🔍 이번 전망 핵심 근거 TOP 5</div>
+          <div id="topFeaturesList" class="feature-list"></div>
+        </div>
+
+        <div id="sourceBadges" class="badges-wrap"></div>
+      </section>
+
+      <!-- TAB 2: Macro & Exports -->
+      <section id="tab-macro" class="tab-panel">
+        <div class="card">
+          <div class="card-title">🧭 요인별 모델 기여도</div>
+          <div id="categoryBars" class="cat-list"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">🚢 주가 vs 한국 총수출 YoY (%)</div>
+          <div class="chart-wrap">
+            <canvas id="exportChart"></canvas>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">💵 주가 vs 한·미 M2 통화량 YoY (%)</div>
+          <div class="chart-wrap">
+            <canvas id="m2Chart"></canvas>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">💱 주가 vs 원/달러 환율</div>
+          <div class="chart-wrap">
+            <canvas id="fxChart"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: Backtest -->
+      <section id="tab-backtest" class="tab-panel">
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <span>전체 방향 적중률</span>
+            <strong id="btHitRate">-</strong>
+            <small id="btSamples">-</small>
+          </div>
+          <div class="kpi-card">
+            <span>고신뢰 구간 적중률</span>
+            <strong id="btHighConf">-</strong>
+            <small>확률 ≥60% / ≤40%</small>
+          </div>
+          <div class="kpi-card">
+            <span>예상 범위 포함률</span>
+            <strong id="btBandCov">-</strong>
+            <small>목표 약 80%</small>
+          </div>
+          <div class="kpi-card">
+            <span>AI 전략 vs 단순보유</span>
+            <strong id="btStratRet">-</strong>
+            <small id="btBhRet">-</small>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">🧪 워크포워드 누적 성과 (초기=100)</div>
+          <div class="chart-wrap">
+            <canvas id="equityChart"></canvas>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">📋 최근 실전 검증 기록</div>
+          <div id="btLogList" class="bt-log-list"></div>
+        </div>
+      </section>
+
+      <!-- TAB 4: Info -->
+      <section id="tab-settings" class="tab-panel">
+        <div class="card">
+          <div class="card-title">🔄 GitHub 자동 업데이트 상태</div>
+          <p id="autoUpdateInfo" class="help-text">
+            평일 장 시작 전(08:30)과 장 마감 후(16:30) GitHub Actions가 최신 주가·한·미 M2 통화량·한국 수출 데이터를 자동 학습하여 업데이트합니다.
+          </p>
+          <button id="forceReloadBtn" class="primary-btn full-btn">↻ 최신 데이터 지금 다시 불러오기</button>
+        </div>
+
+        <div class="card">
+          <div class="card-title">📱 DH주가전망 앱 정보</div>
+          <p class="help-text">
+            <b>DH주가전망</b>은 100% GitHub(GitHub Pages + GitHub Actions)로 운영되어 별도 서버 비용 없이 매일 자동으로 최신 전망이 반영됩니다.
+          </p>
+          <button id="installBtnSettings" class="primary-btn full-btn hidden">📲 홈 화면에 앱 설치</button>
+        </div>
+
+        <div class="disclaimer">
+          ⚠️ 본 앱은 통계·머신러닝 기반의 시장 분석 참고 도구이며 미래 수익을 보장하지 않습니다. 모든 투자 판단과 책임은 본인에게 있습니다.
+        </div>
+      </section>
+    </main>
+
+    <nav class="bottom-nav" aria-label="하단 메뉴">
+      <button class="nav-btn active" data-tab="forecast">
+        <span class="nav-ico">📈</span>
+        <span>전망</span>
+      </button>
+      <button class="nav-btn" data-tab="macro">
+        <span class="nav-ico">🌍</span>
+        <span>거시·수출</span>
+      </button>
+      <button class="nav-btn" data-tab="backtest">
+        <span class="nav-ico">🧪</span>
+        <span>백테스트</span>
+      </button>
+      <button class="nav-btn" data-tab="settings">
+        <span class="nav-ico">⚙️</span>
+        <span>정보</span>
+      </button>
+    </nav>
+  </div>
+
+  <script src="./app.js"></script>
+</body>
+</html>
