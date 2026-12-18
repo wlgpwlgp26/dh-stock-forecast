@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#0b1120" />
+  <meta name="theme-color" content="#ffffff" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <title>DH주가전망 · 통화량 &amp; 한국수출</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" href="./icons/icon-192.png" />
@@ -16,6 +16,7 @@
 </head>
 <body>
   <div class="app-shell">
+    <!-- Bright Top Header -->
     <header class="top-bar">
       <div class="top-bar-row">
         <div class="brand">
@@ -28,12 +29,17 @@
         </div>
       </div>
 
-      <div class="stock-bar">
+      <div class="stock-select-row">
         <select id="presetSelect" aria-label="종목 선택"></select>
-        <div class="horizon-toggle" role="group" aria-label="전망 기간">
-          <button class="seg-btn active" data-horizon="5">5일</button>
-          <button class="seg-btn" data-horizon="20">20일</button>
-        </div>
+      </div>
+
+      <!-- 5 Forecast Horizons -->
+      <div class="horizon-bar" role="group" aria-label="전망 기간 선택">
+        <button class="h-btn active" data-horizon="5">1주일</button>
+        <button class="h-btn" data-horizon="20">1개월</button>
+        <button class="h-btn" data-horizon="60">3개월</button>
+        <button class="h-btn" data-horizon="120">6개월</button>
+        <button class="h-btn" data-horizon="250">1년</button>
       </div>
     </header>
 
@@ -45,8 +51,9 @@
     <div id="errorBanner" class="error-banner hidden"></div>
 
     <main class="content">
-      <!-- TAB 1: Forecast -->
+      <!-- TAB 1: Forecast & Trend & AI Rationale -->
       <section id="tab-forecast" class="tab-panel active">
+        <!-- Hero Price & Probability Card -->
         <div class="hero-card">
           <div class="hero-top">
             <div>
@@ -63,7 +70,7 @@
 
           <div class="prob-section">
             <div class="prob-header">
-              <span id="horizonLabel">향후 5영업일 상승 확률</span>
+              <span id="horizonLabel">향후 1주일 상승 확률</span>
               <strong id="upProbText">-</strong>
             </div>
             <div class="prob-bar-track">
@@ -73,32 +80,76 @@
 
           <div class="range-grid">
             <div class="range-box">
-              <span class="range-lbl">하단 (10%)</span>
+              <span class="range-lbl">보수적 하단</span>
               <strong id="priceLow">-</strong>
               <small id="retLow">-</small>
             </div>
             <div class="range-box mid">
-              <span class="range-lbl">중앙 전망</span>
+              <span class="range-lbl">중앙 전망가</span>
               <strong id="priceMid">-</strong>
               <small id="retMid">-</small>
             </div>
             <div class="range-box">
-              <span class="range-lbl">상단 (90%)</span>
+              <span class="range-lbl">낙관적 상단</span>
               <strong id="priceHigh">-</strong>
               <small id="retHigh">-</small>
             </div>
           </div>
         </div>
 
+        <!-- Price Trend Chart + Period Returns + 52W Range -->
         <div class="card">
-          <div class="card-title">📈 주가 추이 &amp; 예상 범위</div>
+          <div class="card-header-row">
+            <div class="card-title">📈 주가 추이 &amp; 예상 경로</div>
+            <span id="maStatusBadge" class="mini-badge">-</span>
+          </div>
           <div class="chart-wrap">
             <canvas id="priceChart"></canvas>
           </div>
+
+          <!-- Period Returns Strip -->
+          <div class="period-ret-grid" id="periodRetGrid"></div>
+
+          <!-- 52-Week High/Low Gauge -->
+          <div class="w52-box">
+            <div class="w52-header">
+              <span>52주 최저가 <strong id="low52w">-</strong></span>
+              <span>현재 위치 <strong id="pos52w">-</strong></span>
+              <span>52주 최고가 <strong id="high52w">-</strong></span>
+            </div>
+            <div class="w52-track">
+              <div id="w52Fill" class="w52-fill" style="width: 50%"></div>
+              <div id="w52Dot" class="w52-dot" style="left: 50%"></div>
+            </div>
+            <div id="techDiagLine" class="tech-diag-line"></div>
+          </div>
         </div>
 
+        <!-- AI Forecast Rationale Report -->
         <div class="card">
-          <div class="card-title">🔍 이번 전망 핵심 근거 TOP 5</div>
+          <div class="card-title">🧠 AI 예상 이유 · 종합 분석 리포트</div>
+          <div id="aiHeadline" class="ai-headline">분석 요약 불러오는 중...</div>
+
+          <!-- Bullish vs Risk 2-Box -->
+          <div class="pros-cons-grid">
+            <div class="pc-box pros">
+              <div class="pc-title">🔴 상승 근거 (긍정 요인)</div>
+              <ul id="bullishList" class="pc-list"></ul>
+            </div>
+            <div class="pc-box cons">
+              <div class="pc-title">🔵 주의 요인 (리스크)</div>
+              <ul id="riskList" class="pc-list"></ul>
+            </div>
+          </div>
+
+          <!-- 4-Pillar Traffic Light Cards -->
+          <div class="sub-section-title">4대 핵심 영역별 진단</div>
+          <div id="pillarsContainer" class="pillars-list"></div>
+        </div>
+
+        <!-- Top 5 Model Weights -->
+        <div class="card">
+          <div class="card-title">⚖️ AI 모델 핵심 영향 지표 TOP 5</div>
           <div id="topFeaturesList" class="feature-list"></div>
         </div>
 
@@ -185,7 +236,7 @@
         <div class="card">
           <div class="card-title">📱 DH주가전망 앱 정보</div>
           <p class="help-text">
-            <b>DH주가전망</b>은 100% GitHub(GitHub Pages + GitHub Actions)로 운영되어 별도 서버 비용 없이 매일 자동으로 최신 전망이 반영됩니다.
+            <b>DH주가전망</b>은 1주일·1개월·3개월·6개월·1년 5개 기간 전망과 한·미 M2 통화량·한국 수출·환율·반도체 지수를 결합한 AI 분석 앱입니다.
           </p>
           <button id="installBtnSettings" class="primary-btn full-btn hidden">📲 홈 화면에 앱 설치</button>
         </div>
@@ -196,10 +247,11 @@
       </section>
     </main>
 
+    <!-- Bright Bottom Navigation -->
     <nav class="bottom-nav" aria-label="하단 메뉴">
       <button class="nav-btn active" data-tab="forecast">
         <span class="nav-ico">📈</span>
-        <span>전망</span>
+        <span>전망·이유</span>
       </button>
       <button class="nav-btn" data-tab="macro">
         <span class="nav-ico">🌍</span>
