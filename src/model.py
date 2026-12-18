@@ -122,12 +122,14 @@ def train_and_forecast(
 
     # 1) Purged Walk-Forward Backtesting (strictly out-of-sample)
     total_len = len(labeled)
-    test_total = min(int(total_len * 0.32), 360)
-    fold_size = max(test_total // n_splits, 25)
-    start_test = total_len - fold_size * n_splits
+    effective_splits = 3 if horizon >= 120 else n_splits
+    max_test = max(360, horizon * 2)
+    test_total = min(int(total_len * 0.32), max_test)
+    fold_size = max(test_total // effective_splits, 25)
+    start_test = max(200 + horizon, total_len - fold_size * effective_splits)
 
     bt_records = []
-    for fold in range(n_splits):
+    for fold in range(effective_splits):
         test_start = start_test + fold * fold_size
         test_end = min(test_start + fold_size, total_len)
         train_end = test_start - horizon  # Purge gap to prevent label overlap leakage
